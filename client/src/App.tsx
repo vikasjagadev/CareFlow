@@ -74,14 +74,27 @@ export default function App() {
       api.me().then((r) => setUser(r.user)).catch(() => setStoredToken(null));
     }
 
-    const socket = io('/', { transports: ['websocket', 'polling'] });
+    const socketUrl = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '') || '/';
+    const socket = io(socketUrl, {
+      transports: ['websocket', 'polling'],
+      reconnectionAttempts: 3,
+    });
     socket.on('connect', () => setConnected(true));
     socket.on('disconnect', () => setConnected(false));
     socket.on('snapshot', (data: HospitalSnapshot) => {
       setSnapshot(data);
       setConnected(true);
     });
+
+    // Fallback polling when deployed on serverless (no persistent WebSockets)
+    const poll = setInterval(() => {
+      if (!socket.connected) {
+        api.getSnapshot().then(setSnapshot).catch(() => {});
+      }
+    }, 15_000);
+
     return () => {
+      clearInterval(poll);
       socket.disconnect();
     };
   }, []);
