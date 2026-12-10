@@ -1,0 +1,23 @@
+{
+  "name": "careflow",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CareFlow — Outpatient Appointment Management & Flow Coordination Platform",
+  "scripts": {
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "build": "npm --prefix client run build",
+    "start": "npm --prefix server run start",
+    "seed": "npm --prefix server run seed",
+    "demo": "node server/src/scripts/demo.js",
+    "lint": "eslint server/src server/tests",
+    "format": "prettier --write \"server/src/**/*.js\" \"client/src/**/*.{ts,tsx}\"",
+    "test": "npm --prefix server test && npm --prefix client test"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.26.0",
+    "eslint": "^9.26.0",
+    "globals": "^16.1.0",
+    "prettier": "^3.5.3"
+  }
+}
