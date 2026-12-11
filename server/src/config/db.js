@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
 import { MongoMemoryServer } from 'mongodb-memory-server';
@@ -23,7 +24,17 @@ export async function connectDatabase(uri = process.env.MONGODB_URI) {
 
   let targetUri = uri;
   if (!targetUri) {
-    memoryServer = await MongoMemoryServer.create();
+    if (process.env.VERCEL) {
+      process.env.HOME = '/tmp';
+      fs.mkdirSync('/tmp/mongodb-binaries', { recursive: true });
+      fs.mkdirSync('/tmp/mongodb-data', { recursive: true });
+      memoryServer = await MongoMemoryServer.create({
+        binary: { downloadDir: '/tmp/mongodb-binaries' },
+        instance: { dbPath: '/tmp/mongodb-data' },
+      });
+    } else {
+      memoryServer = await MongoMemoryServer.create();
+    }
     targetUri = memoryServer.getUri();
   }
 
